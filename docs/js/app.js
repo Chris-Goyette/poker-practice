@@ -8,7 +8,7 @@ import { chipStacksSVG, breakdown, toStacks, TABLE_STACK, LOOK_TABLE } from './c
 import { loadStats, recordAnswer, resetStats } from './stats.js';
 
 // Keep in step with VERSION in sw.js (the tests check this).
-export const VERSION = '2.1.0';
+export const VERSION = '2.2.0';
 
 const $ = s => document.querySelector(s);
 const TIMERS = [5, 10, 15, 20, 30, 0];   // 0 = off
@@ -86,13 +86,9 @@ function renderAnswer(){
   a.innerHTML = q.unit === '$' ? `<span class="unit">$</span>${val}${caret}` : `${val}<span class="unit">%</span>${caret}`;
 }
 
+// The keys themselves are in index.html; only the Check / Next label changes.
 function renderPad(){
-  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'go'];
-  $('#pad').innerHTML = keys.map(k => {
-    if (k === 'del') return '<button class="k del" data-k="del" aria-label="Delete">⌫</button>';
-    if (k === 'go') return `<button class="k go" data-k="go">${S.done ? 'Next' : 'Check'}</button>`;
-    return `<button class="k" data-k="${k}">${k}</button>`;
-  }).join('');
+  $('#goKey').textContent = S.done ? 'Next' : 'Check';
 }
 
 /* ---------- Timer and pause ---------- */
@@ -330,6 +326,21 @@ document.addEventListener('keydown', e => {
 
 // Switching apps or locking the phone pauses the clock; coming back resumes it.
 document.addEventListener('visibilitychange', () => document.hidden ? pause('auto') : resume('auto'));
+
+/* ---------- Fill the whole screen ---------- */
+// Opened from the home screen, iPhone reports a viewport shorter than the screen
+// (by the status bar), which left an empty band below the keypad. There, use the
+// real screen height; in the browser, use the visible window.
+function setAppHeight(){
+  const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const portrait = innerHeight >= innerWidth;
+  const screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+  const h = standalone ? Math.max(screenH, innerHeight) : innerHeight;
+  document.documentElement.style.setProperty('--app-h', h + 'px');
+}
+setAppHeight();
+addEventListener('resize', setAppHeight);
+addEventListener('orientationchange', () => setTimeout(setAppHeight, 300));
 
 renderModes(); renderStats(); newQuestion();
 

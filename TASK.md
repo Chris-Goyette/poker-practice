@@ -22,9 +22,17 @@ Owner installed 2.0.0 on an iPhone 14 Pro Max: works, but table chips too small
 to count. 2.1.0 makes table chips about 30% wider and twice as thick, stacks
 them in 5s, places each bet beside its seat, and adds tap-to-zoom on any pile.
 
-## Waiting on the owner: check 2.1.0 on the iPhone
+## Done: v2.2.0 (2026-12-04)
 
-- [ ] After the update arrives (open once online, then reopen), chips are easy to count
+Owner: 2.1 chips better but still crowded. 2.2.0 shrinks the keypad to three
+rows (answer shown in the bottom row) and fixes the empty band below the keypad
+on the home screen, so the table now fills the felt's full width (about 1.8×
+the 2.1 size on a Pro Max).
+
+## Waiting on the owner: check 2.2.0 on the iPhone
+
+- [ ] No empty band below the keypad when opened from the home screen
+- [ ] Keypad keys still easy to hit; table chips easy to count
 - [ ] Tapping a pile zooms in; tapping again goes back
 
 ## Earlier checklist (2.0.0)

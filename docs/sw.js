@@ -6,7 +6,7 @@
 // A new VERSION makes phones download the new files and drop the old ones.
 // A new file must also be added to FILES. The tests check all three.
 
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 const CACHE = `potdrill-${VERSION}`;
 const FILES = [
   './',

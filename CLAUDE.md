@@ -78,6 +78,12 @@ matter-of-fact and encouraging. Weigh every change against this.
   stacks up to 20 with a gap every 5.
 - **Table layout:** the Pot drill always draws BTN at the bottom (a fixed layout
   helps learn positions); Call draws you at the bottom.
+- **Compact keypad** (2026-12-04, 2.2.0): digits in two rows of five, then
+  delete / typed answer / Check. The owner asked for more room for the table.
+- **Full-screen height** comes from `setAppHeight()` in `app.js` (CSS var
+  `--app-h`). On the home screen iPhone reports a viewport shorter than the
+  screen, which left an empty band under the keypad in 2.0 and 2.1. Do not go
+  back to `height: 100%` with safe-area padding on `:root`.
 - **Service worker:** off on localhost unless the URL contains `?sw` (otherwise
   its saved copies hide edits during development). Cache-first with versioned
   cache names.

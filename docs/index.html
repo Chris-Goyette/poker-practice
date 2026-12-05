@@ -53,8 +53,13 @@
     <div class="timebar" id="timebar"><span id="timefill"></span></div>
   </section>
 
-  <div class="answer" id="answer"></div>
-  <div class="pad" id="pad"></div>
+  <div class="pad" id="pad">
+    <button class="k" data-k="1">1</button><button class="k" data-k="2">2</button><button class="k" data-k="3">3</button><button class="k" data-k="4">4</button><button class="k" data-k="5">5</button>
+    <button class="k" data-k="6">6</button><button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button><button class="k" data-k="0">0</button>
+    <button class="k del" data-k="del" aria-label="Delete">⌫</button>
+    <div class="answer" id="answer" aria-live="polite"></div>
+    <button class="k go" data-k="go" id="goKey">Check</button>
+  </div>
 </div>
 
 <div class="sheet" id="refSheet" role="dialog" aria-modal="true" aria-labelledby="refTitle">

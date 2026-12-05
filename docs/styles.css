@@ -14,8 +14,6 @@
   --body:"Atkinson Hyperlegible", "Verdana", "Segoe UI", system-ui, sans-serif;
   color-scheme:light;
   box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
@@ -34,7 +32,7 @@
   color-scheme:dark;
 }
 *,*::before,*::after{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
 /* Home-screen app: the status bar is see-through, so paint felt green behind it. */
 body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--felt-2);z-index:30}
@@ -42,7 +40,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none !important}
 
-.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:10px 14px 12px;gap:10px}
+/* The app fills the whole screen. --app-h is set by app.js: on the home screen,
+   iPhone reports a viewport shorter than the screen, which left an empty band
+   at the bottom. The safe-area padding keeps content clear of the clock and
+   the home bar. */
+.app{position:fixed;top:0;left:0;right:0;height:100vh;height:var(--app-h,100dvh);max-width:480px;margin:0 auto;
+  display:flex;flex-direction:column;gap:10px;
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 14px calc(env(safe-area-inset-bottom,0px) + 8px)}
 
 header{display:flex;align-items:center;gap:10px}
 h1{font-family:var(--display);font-weight:800;font-size:1.3rem;letter-spacing:-.02em;margin:0;flex:1}
@@ -124,8 +128,10 @@ h1{font-family:var(--display);font-weight:800;font-size:1.3rem;letter-spacing:-.
 .steps li{margin-bottom:2px;font-variant-numeric:tabular-nums}
 .tip{margin:10px 0 0;color:var(--felt-muted);line-height:1.5;font-size:.95rem}
 
-.answer{display:flex;align-items:baseline;justify-content:center;gap:2px;min-height:56px;
-  font-family:var(--display);font-weight:800;font-size:2.6rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+/* Your typed answer, in the middle of the keypad's bottom row. */
+.answer{grid-column:span 3;display:flex;align-items:center;justify-content:center;gap:2px;height:var(--key-h);
+  border:1.5px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;
+  font-family:var(--display);font-weight:800;font-size:1.9rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .answer .unit{color:var(--muted);font-weight:700}
 .answer .val{min-width:.6ch}
 .answer .ph{color:var(--line)}
@@ -135,18 +141,20 @@ h1{font-family:var(--display);font-weight:800;font-size:1.3rem;letter-spacing:-.
 @keyframes blink{50%{opacity:0}}
 @media (prefers-reduced-motion: reduce){.caret{animation:none}.timebar span{transition:none}}
 
-.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.k{height:50px;border:none;border-radius:14px;background:var(--key);color:var(--key-ink);
+/* Compact keypad: 1-5, 6-0, then delete / answer / check. */
+.pad{--key-h:48px;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.k{height:var(--key-h);border:none;border-radius:14px;background:var(--key);color:var(--key-ink);
   font-family:var(--display);font-weight:700;font-size:1.55rem;box-shadow:0 2px 0 var(--key-shadow);touch-action:manipulation}
 .k:active{transform:translateY(2px);box-shadow:none}
-.k.go{background:var(--gold);color:var(--gold-ink);font-size:1.15rem}
+.k.go{background:var(--gold);color:var(--gold-ink);font-size:1.05rem}
 .k.del{font-size:1.2rem}
 
 /* Shorter phones (iPhone SE and similar): give the table more room. */
 @media (max-height: 760px){
-  .app{gap:8px;padding-top:8px}
-  .k{height:46px;font-size:1.4rem}
-  .answer{min-height:46px;font-size:2.2rem}
+  .app{gap:8px}
+  .pad{--key-h:42px}
+  .k{font-size:1.35rem}
+  .answer{font-size:1.6rem}
   .felt{padding:12px 14px 16px}
 }
 
