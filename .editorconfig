@@ -1,0 +1,18 @@
+# Starter .editorconfig for a new ~/dev project. Copy as-is; it rarely
+# needs changing. Most editors read this file automatically and match its
+# settings, so files stay formatted the same way no matter what edits them.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = true
+
+# Markdown uses two trailing spaces to mean "line break", so trimming
+# them would silently change how the document renders.
+[*.md]
+trim_trailing_whitespace = false

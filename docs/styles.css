@@ -1,0 +1,162 @@
+/* Fonts are served from this site, not Google, so the app works offline. */
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/atkinson-400.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/atkinson-700.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-style:normal;font-weight:500 800;font-display:swap;src:url(fonts/bricolage-var.woff2) format("woff2")}
+
+/* Colour tokens. Light first, then dark: once for "follow the phone's setting",
+   once for an explicit data-theme="dark". */
+:root{
+  --bg:#E3ECE6; --surface:#F4F8F5; --ink:#13211C; --muted:#55665E; --line:#C3D2C9;
+  --felt:#21614D; --felt-2:#16463A; --felt-ink:#EDF5F0; --felt-muted:#B5CFC3; --rail:#4A3222;
+  --good:#1D7A4B; --good-soft:#BFE8CF; --bad:#B3342B; --bad-soft:#F6C9C4; --gold:#D9A63A; --gold-ink:#2A1E05;
+  --key:#FFFFFF; --key-ink:#13211C; --key-shadow:#B9C8BF;
+  --display:"Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --body:"Atkinson Hyperlegible", "Verdana", "Segoe UI", system-ui, sans-serif;
+  color-scheme:light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0D1814; --surface:#14231E; --ink:#E4EEE8; --muted:#94A79D; --line:#293C35;
+    --felt:#1C5443; --felt-2:#103429; --felt-ink:#EDF5F0; --felt-muted:#A3C2B4; --rail:#2B1D13;
+    --good:#55C98D; --good-soft:#1E4A33; --bad:#F27B6E; --bad-soft:#4D2320; --gold:#E7B850; --gold-ink:#2A1E05;
+    --key:#1C2F29; --key-ink:#E4EEE8; --key-shadow:#0A1310;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0D1814; --surface:#14231E; --ink:#E4EEE8; --muted:#94A79D; --line:#293C35;
+  --felt:#1C5443; --felt-2:#103429; --felt-ink:#EDF5F0; --felt-muted:#A3C2B4; --rail:#2B1D13;
+  --good:#55C98D; --good-soft:#1E4A33; --bad:#F27B6E; --bad-soft:#4D2320; --gold:#E7B850; --gold-ink:#2A1E05;
+  --key:#1C2F29; --key-ink:#E4EEE8; --key-shadow:#0A1310;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+/* Home-screen app: the status bar is see-through, so paint felt green behind it. */
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top,0px);background:var(--felt-2);z-index:30}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none !important}
+
+.app{height:100%;max-width:480px;margin:0 auto;display:flex;flex-direction:column;padding:10px 14px 12px;gap:10px}
+
+header{display:flex;align-items:center;gap:10px}
+h1{font-family:var(--display);font-weight:800;font-size:1.3rem;letter-spacing:-.02em;margin:0;flex:1}
+.stats{display:flex;gap:12px;font-size:.85rem;color:var(--muted)}
+.stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+
+.tools{display:flex;gap:8px;align-items:center;position:relative}
+.spacer{flex:1}
+.pill{background:transparent;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.84rem;color:var(--ink);white-space:nowrap;min-height:34px}
+.pill[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:700}
+
+/* Timer picker: every choice visible at once. */
+.menuwrap{position:relative}
+.menu{position:absolute;top:calc(100% + 6px);left:0;z-index:25;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;
+  background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:8px;width:212px;
+  box-shadow:0 10px 30px rgba(0,0,0,.22)}
+.menu button{border:none;border-radius:10px;background:var(--bg);min-height:44px;font-family:var(--display);font-weight:700;font-size:1rem;color:var(--ink)}
+.menu button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+.modes{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px}
+.modes::-webkit-scrollbar{display:none}
+.mode{flex:none;border:none;background:var(--surface);border-radius:10px;padding:8px 13px;font-size:.9rem;color:var(--muted)}
+.mode[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:700}
+
+.table{flex:1;min-height:0;position:relative;border:9px solid var(--rail);border-radius:30px;
+  background:radial-gradient(120% 90% at 50% 30%, var(--felt), var(--felt-2));color:var(--felt-ink);
+  display:flex;flex-direction:column;overflow:hidden;box-shadow:inset 0 0 0 2px rgba(255,255,255,.06)}
+/* container-type lets the table and stacks size themselves to the felt's real height (the cqh unit). */
+.felt{flex:1;overflow-y:auto;padding:14px 16px 18px;container-type:size}
+.kind{font-family:var(--display);font-weight:700;font-size:.95rem;color:var(--gold);margin:0 0 8px;padding-right:56px}
+.line{margin:0 0 6px;line-height:1.45;font-size:1rem}
+.line b{font-weight:700}
+.q{font-family:var(--display);font-weight:700;font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;margin:12px 0 0}
+.q.top{margin:0 0 2px;padding-right:56px;font-size:1.12rem}
+.kind + .q.top{margin-top:-4px}
+
+/* Chips drill stacks */
+.chips{display:block;width:100%;max-width:300px;height:auto;max-height:34vh;max-height:max(150px,calc(100cqh - 96px));margin:4px auto 0}
+.chiplab{font-family:var(--body);font-size:12px;fill:var(--felt-muted)}
+
+/* Overhead table */
+.tablesvg{display:block;width:100%;max-width:380px;height:auto;max-height:min(46vh,380px);max-height:max(170px,calc(100cqh - 80px));margin:-4px auto 4px}
+.tl-line{fill:none;stroke:rgba(255,255,255,.14);stroke-width:1.5}
+.tl-seat circle{fill:rgba(0,0,0,.32);stroke:rgba(255,255,255,.25);stroke-width:1.2}
+.tl-seat.hero circle{stroke:var(--gold);stroke-width:2.5}
+.tl-seat.folded{opacity:.38}
+.tl-pos{font-family:var(--body);font-weight:700;font-size:11px;fill:var(--felt-ink);text-anchor:middle}
+.tl-you{font-family:var(--body);font-weight:700;font-size:7.5px;letter-spacing:.08em;fill:var(--gold);text-anchor:middle}
+.tl-dealer circle{fill:#F6F2F0;stroke:#8C9893;stroke-width:1}
+.tl-dealer text{font-family:var(--display);font-weight:800;font-size:9px;fill:#13211C;text-anchor:middle}
+.tl-amt{font-family:var(--display);font-weight:800;font-size:12px;fill:var(--felt-ink);text-anchor:middle;
+  paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px;stroke-linejoin:round}
+.tl-potlab{font-family:var(--body);font-weight:700;font-size:8.5px;letter-spacing:.14em;fill:var(--felt-muted);text-anchor:middle}
+
+/* Pause button, top right of the felt. Only shown while a timed question is open. */
+.pausebtn{position:absolute;top:8px;right:8px;z-index:2;height:40px;min-width:40px;padding:0 10px;border-radius:20px;
+  border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.3);color:var(--felt-ink);
+  display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:.9rem}
+.pausebtn svg{width:18px;height:18px;fill:currentColor}
+.pausebtn.on{background:var(--gold);color:var(--gold-ink);border-color:transparent}
+
+.timebar{height:6px;background:rgba(0,0,0,.25)}
+.timebar span{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transition:background .2s}
+.timebar span.low{background:var(--bad)}
+.timebar.paused span{background:var(--felt-muted);opacity:.6}
+
+.result{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18)}
+.verdict{font-family:var(--display);font-weight:800;font-size:1.25rem;margin:0 0 8px}
+.verdict.ok{color:#8BE3B3}
+.verdict.no{color:#FFB3A9}
+.steps{margin:0;padding-left:1.1rem;line-height:1.55}
+.steps li{margin-bottom:2px;font-variant-numeric:tabular-nums}
+.tip{margin:10px 0 0;color:var(--felt-muted);line-height:1.5;font-size:.95rem}
+
+.answer{display:flex;align-items:baseline;justify-content:center;gap:2px;min-height:56px;
+  font-family:var(--display);font-weight:800;font-size:2.6rem;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.answer .unit{color:var(--muted);font-weight:700}
+.answer .val{min-width:.6ch}
+.answer .ph{color:var(--line)}
+.answer.ok .val{color:var(--good)}
+.answer.no .val{color:var(--bad);text-decoration:line-through;text-decoration-thickness:3px}
+.caret{display:inline-block;width:3px;height:.85em;background:var(--gold);margin-left:3px;align-self:center;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion: reduce){.caret{animation:none}.timebar span{transition:none}}
+
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.k{height:50px;border:none;border-radius:14px;background:var(--key);color:var(--key-ink);
+  font-family:var(--display);font-weight:700;font-size:1.55rem;box-shadow:0 2px 0 var(--key-shadow);touch-action:manipulation}
+.k:active{transform:translateY(2px);box-shadow:none}
+.k.go{background:var(--gold);color:var(--gold-ink);font-size:1.15rem}
+.k.del{font-size:1.2rem}
+
+/* Shorter phones (iPhone SE and similar): give the table more room. */
+@media (max-height: 760px){
+  .app{gap:8px;padding-top:8px}
+  .k{height:46px;font-size:1.4rem}
+  .answer{min-height:46px;font-size:2.2rem}
+  .felt{padding:12px 14px 16px}
+}
+
+/* Bottom sheets (Shortcuts, Stats) */
+.sheet{position:fixed;inset:0;z-index:20;display:none;background:rgba(5,12,9,.55);padding:env(safe-area-inset-top,0px) 0 0}
+.sheet.open{display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--surface);color:var(--ink);width:100%;max-width:480px;max-height:85%;overflow-y:auto;
+  border-radius:22px 22px 0 0;padding:20px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.panel h2{font-family:var(--display);font-weight:800;font-size:1.3rem;margin:0 0 4px;display:flex;justify-content:space-between;align-items:center}
+.panel h3{font-family:var(--display);font-weight:700;font-size:1.02rem;margin:18px 0 6px}
+.panel p{margin:0 0 6px;line-height:1.5}
+.panel .small{font-size:.88rem;color:var(--muted);margin-top:8px}
+.ref{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ref td,.ref th{padding:7px 0;border-bottom:1px solid var(--line);text-align:left}
+.ref th{font-size:.8rem;color:var(--muted);font-weight:700}
+.ref td:last-child,.ref th:last-child{text-align:right}
+.ref td:last-child{font-weight:700}
+.ref.num td:not(:first-child),.ref.num th:not(:first-child){text-align:right}
+.danger{margin-top:16px;border-color:var(--bad);color:var(--bad)}
+.danger.armed{background:var(--bad);color:#fff}

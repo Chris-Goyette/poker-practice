@@ -1,0 +1,25 @@
+# Starter .gitignore for a new ~/dev project. Copy, then delete what
+# does not apply. Each line is a pattern; git refuses to track anything
+# matching it, which is how you keep junk and sensitive files out of history.
+
+# OS noise - files Windows and macOS create on their own
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors - local settings that are yours, not the project's
+.vscode/
+.idea/
+*.swp
+
+# Local scratch - never commit real audit data or case exports.
+# This block is the important one. Keep it in every project.
+scratch/
+exports/
+*.local.*
+
+# Original zip from the handoff; its contents are kept in handoff/
+*.zip
+
+# Chat handoff and v1 file: personal notes, and this repo is public. Local only.
+handoff/
