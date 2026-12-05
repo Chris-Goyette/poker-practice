@@ -26,6 +26,7 @@ poker-practice/
 │   ├── fonts/             self-hosted fonts and their licences
 │   └── icons/             home-screen icons (made by tools/make_icons.py)
 ├── tests/drill.test.mjs   automated checks; run with `node --test`
+├── tests/layout-check.mjs prints how the table layout copes across many random tables
 ├── tools/make_icons.py    redraws the icons (needs Pillow)
 ├── .claude/launch.json    lets a Claude Code session start the local server
 ├── CLAUDE.md              durable facts and rules for working on this
@@ -40,7 +41,7 @@ repository is public.
 
 | Drill | What it asks | Counts as right |
 |---|---|---|
-| Pot | Overhead table after preflop (or after a flop bet). Count the chips: what's the pot? | exact |
+| Pot | Overhead table after preflop (or after a flop bet). Count the chips: what's the pot? Chips are stacked in 5s; tap any pile to zoom in. | exact |
 | Call | You're facing a raise; your chips and theirs are on the table. How much more to call? | exact |
 | Bet size | Pot of $20–$300; bet ½, ⅓, ⅔, ¾ or pot | within $2 or 5% |
 | Pot odds | Equity needed to call a bet of ⅓ to 2× pot | within 3 points |

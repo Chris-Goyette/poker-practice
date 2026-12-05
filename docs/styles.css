@@ -76,15 +76,14 @@ h1{font-family:var(--display);font-weight:800;font-size:1.3rem;letter-spacing:-.
 .line{margin:0 0 6px;line-height:1.45;font-size:1rem}
 .line b{font-weight:700}
 .q{font-family:var(--display);font-weight:700;font-size:1.25rem;line-height:1.25;letter-spacing:-.01em;margin:12px 0 0}
-.q.top{margin:0 0 2px;padding-right:56px;font-size:1.12rem}
-.kind + .q.top{margin-top:-4px}
+.q.top{margin:0 0 2px;padding-right:50px;font-size:1.12rem;min-height:40px;display:flex;align-items:center}
 
 /* Chips drill stacks */
 .chips{display:block;width:100%;max-width:300px;height:auto;max-height:34vh;max-height:max(150px,calc(100cqh - 96px));margin:4px auto 0}
 .chiplab{font-family:var(--body);font-size:12px;fill:var(--felt-muted)}
 
 /* Overhead table */
-.tablesvg{display:block;width:100%;max-width:380px;height:auto;max-height:min(46vh,380px);max-height:max(170px,calc(100cqh - 80px));margin:-4px auto 4px}
+.tablesvg{display:block;width:100%;max-width:420px;height:auto;max-height:min(50vh,420px);max-height:max(190px,calc(100cqh - 74px));margin:0 auto 4px}
 .tl-line{fill:none;stroke:rgba(255,255,255,.14);stroke-width:1.5}
 .tl-seat circle{fill:rgba(0,0,0,.32);stroke:rgba(255,255,255,.25);stroke-width:1.2}
 .tl-seat.hero circle{stroke:var(--gold);stroke-width:2.5}
@@ -95,6 +94,8 @@ h1{font-family:var(--display);font-weight:800;font-size:1.3rem;letter-spacing:-.
 .tl-dealer text{font-family:var(--display);font-weight:800;font-size:9px;fill:#13211C;text-anchor:middle}
 .tl-amt{font-family:var(--display);font-weight:800;font-size:12px;fill:var(--felt-ink);text-anchor:middle;
   paint-order:stroke;stroke:rgba(0,0,0,.6);stroke-width:3px;stroke-linejoin:round}
+.pile{cursor:pointer}
+.tl-hint{font-family:var(--body);font-size:9px;fill:var(--felt-muted);opacity:.75}
 .tl-potlab{font-family:var(--body);font-weight:700;font-size:8.5px;letter-spacing:.14em;fill:var(--felt-muted);text-anchor:middle}
 
 /* Pause button, top right of the felt. Only shown while a timed question is open. */
@@ -104,6 +105,12 @@ h1{font-family:var(--display);font-weight:800;font-size:1.3rem;letter-spacing:-.
 .pausebtn svg{width:18px;height:18px;fill:currentColor}
 .pausebtn.on{background:var(--gold);color:var(--gold-ink);border-color:transparent}
 
+/* Zoomed-in pile, over the felt */
+.zoom{position:absolute;inset:0 0 6px;z-index:3;background:rgba(6,24,18,.94);color:var(--felt-ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;cursor:pointer}
+.zoom h3{font-family:var(--display);font-weight:800;font-size:1.2rem;margin:0}
+.zoom .chips{max-height:66%;width:100%;max-width:400px}
+.zoom p{margin:4px 0 0;color:var(--felt-muted);font-size:.9rem}
 .timebar{height:6px;background:rgba(0,0,0,.25)}
 .timebar span{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transition:background .2s}
 .timebar span.low{background:var(--bad)}

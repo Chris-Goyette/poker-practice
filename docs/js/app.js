@@ -4,11 +4,11 @@
 import { money } from './util.js';
 import { MODES, KIND_LABEL, nextQuestion } from './generators.js';
 import { tableSVG } from './table.js';
-import { chipStacksSVG } from './chips.js';
+import { chipStacksSVG, breakdown, toStacks, TABLE_STACK, LOOK_TABLE } from './chips.js';
 import { loadStats, recordAnswer, resetStats } from './stats.js';
 
 // Keep in step with VERSION in sw.js (the tests check this).
-export const VERSION = '2.0.0';
+export const VERSION = '2.1.0';
 
 const $ = s => document.querySelector(s);
 const TIMERS = [5, 10, 15, 20, 30, 0];   // 0 = off
@@ -53,12 +53,13 @@ function renderStats(){
 function renderQuestion(){
   const q = S.q;
   const lines = q.lines.map(l => `<p class="line">${l.s ? `<b>${l.s}:</b> ` : ''}${S.showAmt ? l.ta : l.t}</p>`).join('');
-  let html = `<p class="kind">${KIND_LABEL[q.kind]}</p>`;
+  let html;
   if (q.table){
-    // Question first, so it and the chips both fit on screen; the narration is backup.
-    html += `<p class="q top">${q.q}</p>${tableSVG(q.table, S.showAmt)}${lines}`;
+    // Question first (it says what to do, so no drill label), then the table as
+    // big as the space allows; the narration underneath is backup.
+    html = `<p class="q top">${q.q}</p>${tableSVG(q.table, S.showAmt)}${lines}`;
   } else {
-    html += lines + (q.stacks ? chipStacksSVG(q.stacks) : '') + `<p class="q">${q.q}</p>`;
+    html = `<p class="kind">${KIND_LABEL[q.kind]}</p>` + lines + (q.stacks ? chipStacksSVG(q.stacks) : '') + `<p class="q">${q.q}</p>`;
   }
   html += '<div id="result"></div>';
   $('#felt').innerHTML = html;
@@ -156,7 +157,23 @@ const togglePause = () => S.pausedAt ? resume('user') : pause('user');
 
 /* ---------- Question flow ---------- */
 
+/* ---------- Zoom: tap a pile on the table to see it big ---------- */
+
+function openZoom(key){
+  const t = S.q.table;
+  const amount = key === 'pot' ? t.pot : t.bets[key];
+  if (!amount) return;
+  const who = key === 'pot' ? 'The pot' : (key === t.hero ? 'Your chips' : `${key}’s chips`);
+  const z = $('#zoom');
+  z.innerHTML = `<h3>${who}${S.showAmt ? ` · ${money(amount)}` : ''}</h3>` +
+    chipStacksSVG(toStacks(breakdown(amount), TABLE_STACK), `${who}, zoomed in`, LOOK_TABLE) +
+    '<p>Tap anywhere to go back</p>';
+  z.hidden = false;
+}
+const closeZoom = () => { $('#zoom').hidden = true; };
+
 function newQuestion(){
+  closeZoom();
   S.q = nextQuestion(S.mode);
   S.input = ''; S.done = false; S.result = null;
   renderQuestion(); renderAnswer(); renderPad();
@@ -280,6 +297,9 @@ $('#amtBtn').addEventListener('click', () => {
 
 $('#pauseBtn').addEventListener('click', togglePause);
 
+$('#felt').addEventListener('click', e => { const p = e.target.closest('[data-pile]'); if (p) openZoom(p.dataset.pile); });
+$('#zoom').addEventListener('click', closeZoom);
+
 $('#refBtn').addEventListener('click', e => openSheet('refSheet', e.currentTarget));
 $('#statsBtn').addEventListener('click', e => openSheet('statsSheet', e.currentTarget));
 document.querySelectorAll('.sheet').forEach(sh => {
@@ -301,6 +321,7 @@ $('#statsBody').addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (openSheetEl){ if (e.key === 'Escape') closeSheet(); return; }
   if (menuOpen()){ if (e.key === 'Escape') closeTimerMenu(true); return; }
+  if (!$('#zoom').hidden && e.key === 'Escape'){ closeZoom(); return; }
   if (/^[0-9]$/.test(e.key)) press(e.key);
   else if (e.key === 'Backspace') press('del');
   else if (e.key === 'Enter'){ e.preventDefault(); press('go'); }

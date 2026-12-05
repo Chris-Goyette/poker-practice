@@ -100,3 +100,32 @@ test('every app file is in the service worker list, and every listed file exists
   for (const f of files) assert.ok(listed.includes(f), `${f} is missing from FILES in sw.js`);
   for (const f of listed) if (f !== './') assert.ok(files.includes(f), `${f} is listed in sw.js but does not exist`);
 });
+
+/* ---------- Table layout ---------- */
+
+import { layoutTable, overlaps, CHIP_SIZES } from '../docs/js/table.js';
+import { TABLE_STACK } from '../docs/js/chips.js';
+
+test('table: no pile touches another pile, a seat, the dealer button or the edge', () => {
+  let small = 0, tables = 0;
+  for (let i = 0; i < RUNS; i++){
+    for (const q of [GEN.pot(), GEN.call()]){
+      for (const amt of [false, true]){
+        const L = layoutTable(q.table, amt);
+        tables++;
+        if (L.r < CHIP_SIZES[0]) small++;
+        assert.deepEqual(overlaps(L), [], JSON.stringify(q.table));
+      }
+    }
+  }
+  // Crowded tables may use smaller chips, but it should stay rare.
+  assert.ok(small / tables < 0.05, `${small} of ${tables} tables needed smaller chips`);
+});
+
+test('table: stacks are cut in 5s and still add up', () => {
+  for (let a = 1; a <= 600; a++){
+    const stacks = toStacks(breakdown(a), TABLE_STACK);
+    assert.equal(chipTotal(stacks), a);
+    for (const s of stacks) assert.ok(s.n <= TABLE_STACK);
+  }
+});

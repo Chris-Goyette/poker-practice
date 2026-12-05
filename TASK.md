@@ -16,9 +16,20 @@ Pot and Call, the Amounts toggle, the timer menu, pause, per-drill stats, and
 home-screen / offline support. Tested in a desktop browser at iPhone sizes
 (375×812 and 375×667), light and dark, and offline with the server stopped.
 
-## Waiting on the owner: first test on the iPhone
+## Done: v2.1.0 (2026-12-04)
 
-Not yet checked on a real iPhone. In Safari, open
+Owner installed 2.0.0 on an iPhone 14 Pro Max: works, but table chips too small
+to count. 2.1.0 makes table chips about 30% wider and twice as thick, stacks
+them in 5s, places each bet beside its seat, and adds tap-to-zoom on any pile.
+
+## Waiting on the owner: check 2.1.0 on the iPhone
+
+- [ ] After the update arrives (open once online, then reopen), chips are easy to count
+- [ ] Tapping a pile zooms in; tapping again goes back
+
+## Earlier checklist (2.0.0)
+
+Owner confirmed it installs and works. Remaining items, if not yet checked. In Safari, open
 https://chris-goyette.github.io/poker-practice/ and check:
 
 - [ ] Add to Home Screen shows the red chip icon and the name "Pot Drill"

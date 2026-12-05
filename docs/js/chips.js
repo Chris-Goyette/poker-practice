@@ -33,11 +33,14 @@ export function breakdown(amount){
   return out;
 }
 
-/** Cut each denomination into stacks of at most MAX_STACK chips. */
-export function toStacks(parts){
+// On the table, stacks are cut in 5s: count the full stacks, times 5, plus the short one.
+export const TABLE_STACK = 5;
+
+/** Cut each denomination into stacks of at most max chips. */
+export function toStacks(parts, max = MAX_STACK){
   const stacks = [];
   for (const { v, n } of parts){
-    for (let left = n; left > 0; left -= MAX_STACK) stacks.push({ v, n: Math.min(MAX_STACK, left) });
+    for (let left = n; left > 0; left -= max) stacks.push({ v, n: Math.min(max, left) });
   }
   return stacks;
 }
@@ -46,21 +49,23 @@ export const chipTotal = stacks => stacks.reduce((a, s) => a + s.v * s.n, 0);
 
 const f = n => +n.toFixed(2);
 
-// Chip proportions, as fractions of the chip radius.
-const THICK = 0.3;   // how thick one chip looks
-const FLAT = 0.42;   // how squashed the face looks (the viewing angle)
-const GAP5 = 0.2;    // the gap after every fifth chip
+// How a stack is drawn, as fractions of the chip radius.
+//   thick = how thick one chip looks; gap = the gap after every fifth chip.
+// The face is always squashed by FLAT (the viewing angle).
+const FLAT = 0.42;
+export const LOOK_CHIPS = { thick: 0.3, gap: 0.2 };    // the big Chips-drill stacks
+export const LOOK_TABLE = { thick: 0.5, gap: 0.38 };   // table stacks: thick chips so each one is easy to see
 
 /**
  * One stack in a three-quarter view (looking down at the table at an angle),
  * so you can see both the chip faces and how many are stacked.
  * cx = centre, base = where the bottom chip sits, r = chip radius.
- * A small gap after every 5 chips is the counting cue.
+ * A gap after every 5 chips is the counting cue.
  */
-export function stackSVG(cx, base, v, n, r){
+export function stackSVG(cx, base, v, n, r, look = LOOK_CHIPS){
   const k = CHIPS[v];
-  const h = r * THICK, ry = r * FLAT, gap = r * GAP5;
-  const sw = f(Math.max(0.6, r * 0.05));
+  const h = r * look.thick, ry = r * FLAT, gap = r * look.gap;
+  const sw = f(Math.max(0.9, r * 0.07));   // the dark line between chips
   let s = '';
   for (let j = 0; j < n; j++){
     const yb = base - j * h - Math.floor(j / 5) * gap;  // this chip's bottom
@@ -70,7 +75,7 @@ export function stackSVG(cx, base, v, n, r){
     // Edge inserts visible on the band.
     for (const o of [-0.62, 0, 0.62]){
       const d = ry * Math.sqrt(1 - o * o);
-      s += `<rect x="${f(cx + o * r - r * 0.09)}" y="${f(yt + d + h * 0.18)}" width="${f(r * 0.18)}" height="${f(h * 0.64)}" fill="${k.spot}" opacity=".85"/>`;
+      s += `<rect x="${f(cx + o * r - r * 0.09)}" y="${f(yt + d + h * 0.2)}" width="${f(r * 0.18)}" height="${f(h * 0.6)}" fill="${k.spot}" opacity=".85"/>`;
     }
     // Face. Every chip gets one; the next chip up paints over it, so only
     // the top chip's face (and a sliver at each 5-chip gap) stays visible.
@@ -83,33 +88,43 @@ export function stackSVG(cx, base, v, n, r){
   return s;
 }
 
-/** Height a stack of n chips reaches above its base, for layout. */
-export function stackHeight(n, r){
-  return n * r * THICK + Math.floor((n - 1) / 5) * r * GAP5 + r * FLAT;
+/** Height a stack of n chips reaches above its base (to the top of the face). */
+export function stackHeight(n, r, look = LOOK_CHIPS){
+  return n * r * look.thick + Math.floor((n - 1) / 5) * r * look.gap + r * FLAT;
 }
 
+/** How far the bottom chip's curved front reaches below the base. */
+export const stackDrop = r => r * FLAT;
+
+/** Width of a row of stacks side by side. */
+export const groupWidth = (count, r, gapX = 3) => count * 2 * r + (count - 1) * gapX;
+
 /** Several stacks side by side, centred on cx, largest denomination on the left. */
-export function stackGroupSVG(cx, base, stacks, r, gapX = 3){
+export function stackGroupSVG(cx, base, stacks, r, look = LOOK_CHIPS, gapX = 3){
   const sorted = [...stacks].sort((a, b) => b.v - a.v);
-  const width = sorted.length * 2 * r + (sorted.length - 1) * gapX;
-  let x = cx - width / 2 + r;
+  let x = cx - groupWidth(sorted.length, r, gapX) / 2 + r;
   let s = '';
   for (const st of sorted){
-    s += stackSVG(x, base, st.v, st.n, r);
+    s += stackSVG(x, base, st.v, st.n, r, look);
     x += 2 * r + gapX;
   }
   return s;
 }
 
-/** The big stacks for the Chips drill, each labelled with its denomination. */
-export function chipStacksSVG(stacks){
-  const r = 26, col = 80, base = 178;
+/**
+ * Big stacks, each labelled with its denomination: the Chips drill, and the
+ * zoomed-in view when you tap a pile on the table. The height fits the tallest stack.
+ */
+export function chipStacksSVG(stacks, label = 'Chip stacks to count', look = LOOK_CHIPS){
+  const r = 26, col = 80;
+  const sorted = [...stacks].sort((a, b) => b.v - a.v);
+  const base = 10 + Math.max(...sorted.map(st => stackHeight(st.n, r, look)));
   let s = '';
-  stacks.forEach((st, i) => {
+  sorted.forEach((st, i) => {
     const cx = 20 + r + i * col;
-    s += stackSVG(cx, base, st.v, st.n, r);
-    s += `<text x="${cx}" y="${base + r * FLAT + 18}" text-anchor="middle" class="chiplab">${money(st.v)} chips</text>`;
+    s += stackSVG(cx, base, st.v, st.n, r, look);
+    s += `<text x="${cx}" y="${f(base + r * FLAT + 18)}" text-anchor="middle" class="chiplab">${money(st.v)} chips</text>`;
   });
-  const w = 40 + 2 * r + (stacks.length - 1) * col;
-  return `<svg class="chips" viewBox="0 0 ${w} ${base + 40}" role="img" aria-label="Chip stacks to count">${s}</svg>`;
+  const w = 40 + 2 * r + (sorted.length - 1) * col;
+  return `<svg class="chips" viewBox="0 0 ${w} ${f(base + 40)}" role="img" aria-label="${label}">${s}</svg>`;
 }

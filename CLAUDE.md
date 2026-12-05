@@ -45,6 +45,12 @@ matter-of-fact and encouraging. Weigh every change against this.
    Every access is wrapped so blocked storage never breaks the app.
 7. **No personal notes in the repo.** It is public. `handoff/` stays in
    `.gitignore`.
+8. **No chip pile on the table touches another pile, a seat, the dealer button
+   or the edge.** `layoutTable()` in `table.js` places bets next to their seat,
+   slides the pot to free space, and steps the chip size down (from
+   `CHIP_SIZES[0]`) only for a table that would not otherwise fit. A test checks
+   this; `node tests/layout-check.mjs` prints how often smaller chips are used
+   (about 2% at size 18).
 
 ## Decisions (settled 2026-12-04, don't relitigate)
 
@@ -64,8 +70,12 @@ matter-of-fact and encouraging. Weigh every change against this.
   pot in text, because they drill the math, not the counting. Chips keeps its
   own large side stacks.
 - **Chip breakdown** (`chips.js`): greens only from $50, blacks only from $200,
-  so small bets stay in reds and whites. Stacks are never over 20, with a gap
-  every 5.
+  so small bets stay in reds and whites.
+- **Table chips are stacked in 5s** (`TABLE_STACK`) and drawn thick
+  (`LOOK_TABLE`), after the owner found the v2.0 chips too small to count on an
+  iPhone 14 Pro Max (2026-12-04). Count = full stacks × 5 + the short one.
+  Tapping a pile opens a zoomed view of the same stacks. The Chips drill keeps
+  stacks up to 20 with a gap every 5.
 - **Table layout:** the Pot drill always draws BTN at the bottom (a fixed layout
   helps learn positions); Call draws you at the bottom.
 - **Service worker:** off on localhost unless the URL contains `?sw` (otherwise
